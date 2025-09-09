@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <title>Calculadora de Preço por Concelho</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f8f0f5;
+      color: #4b3b47;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .container {
+      background: #fff;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      width: 350px;
+      text-align: center;
+    }
+    h1 {
+      color: #a56c9c;
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      outline: none;
+      font-size: 14px;
+    }
+    button {
+      margin-top: 20px;
+      background: #f4a6c1;
+      border: none;
+      padding: 12px;
+      width: 100%;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #e890b0;
+    }
+    .resultado {
+      margin-top: 20px;
+      background: #dce7f9;
+      padding: 15px;
+      border-radius: 10px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🏡 Calculadora de Preço</h1>
+    <label for="metros">Área (m²):</label>
+    <input type="number" id="metros" placeholder="Ex: 120" required>
+
+    <label for="concelho">Concelho:</label>
+    <select id="concelho" required>
+      <option value="">-- Escolha um concelho --</option>
+    </select>
+
+    <button onclick="calcular()">Calcular</button>
+
+    <div id="resultado" class="resultado" style="display:none;"></div>
+  </div>
+
+  <script>
+    const precos = {
+      "Albufeira": 2700, "Alcácer do Sal": 1500, "Alcobaça": 1300, "Alcochete": 1850,
+      "Alenquer": 1250, "Alfândega da Fé": 600, "Alijó": 750, "Almada": 2550,
+      "Almeirim": 1200, "Almodôvar": 900, "Alpiarça": 1100, "Alter do Chão": 800,
+      "Alvito": 850, "Amadora": 2400, "Amarante": 1200, "Amares": 1150,
+      "Ansião": 950, "Arcos de Valdevez": 1100, "Arganil": 800, "Armamar": 700,
+      "Arouca": 1100, "Arraiolos": 950, "Arronches": 800, "Arruda dos Vinhos": 1300,
+      "Aveiro": 1700, "Avis": 850, "Azambuja": 1150,
+      "Baião": 950, "Barcelos": 1300, "Barrancos": 700, "Barreiro": 1400,
+      "Batalha": 1250, "Beja": 1200, "Belmonte": 800, "Benavente": 1100,
+      "Bombarral": 1200, "Borba": 900, "Braga": 1800, "Bragança": 1250,
+      "Cabeceiras de Basto": 850, "Cadaval": 1100, "Caldas da Rainha": 1500,
+      "Calheta (Madeira)": 1700, "Calheta (Açores)": 1200, "Câmara de Lobos": 1800,
+      "Caminha": 1250, "Campo Maior": 950, "Cantanhede": 1200, "Carrazeda de Ansiães": 700,
+      "Carregal do Sal": 850, "Cartaxo": 1100, "Cascais": 3400, "Castanheira de Pêra": 800,
+      "Castelo Branco": 1150, "Castelo de Paiva": 950, "Castro Daire": 900,
+      "Castro Marim": 1400, "Castro Verde": 950, "Celorico da Beira": 800,
+      "Celorico de Basto": 1000, "Chamusca": 950, "Chaves": 1200, "Cinfães": 950,
+      "Coimbra": 2000, "Condeixa-a-Nova": 1150, "Coruche": 950, "Covilhã": 1200,
+      "Crato": 850, "Cuba": 850, "Elvas": 1100, "Entroncamento": 1200,
+      "Espinho": 1600, "Esposende": 1400, "Estarreja": 1200, "Estremoz": 1100,
+      "Évora": 1650, "Fafe": 1150, "Faro": 2700, "Felgueiras": 1100,
+      "Ferreira do Alentejo": 850, "Ferreira do Zêzere": 850, "Figueira da Foz": 1500,
+      "Figueira de Castelo Rodrigo": 800, "Figueiró dos Vinhos": 900,
+      "Fornos de Algodres": 750, "Freixo de Espada à Cinta": 700,
+      "Funchal": 2200, "Fundão": 1200, "Gavião": 850, "Góis": 800,
+      "Golegã": 1100, "Gondomar": 1500, "Gouveia": 900, "Grândola": 1450,
+      "Guarda": 1200, "Guimarães": 1600, "Horta": 1200, "Idanha-a-Nova": 850,
+      "Ílhavo": 1500, "Lagoa (Algarve)": 2500, "Lagoa (Açores)": 1200,
+      "Lagos": 2800, "Lamego": 1200, "Leiria": 1700, "Lisboa": 4252,
+      "Loulé": 2700, "Loures": 1900, "Lourinhã": 1300, "Lousada": 1100,
+      "Lousã": 1100, "Mação": 800, "Macedo de Cavaleiros": 900,
+      "Machico": 1500, "Madre de Deus": 700, "Maia": 1700, "Mangualde": 1100,
+      "Manteigas": 800, "Marco de Canaveses": 1100, "Marinha Grande": 1300,
+      "Marvão": 900, "Matosinhos": 2300, "Mealhada": 1150, "Meda": 850,
+      "Melgaço": 850, "Mesão Frio": 800, "Mira": 1000, "Miranda do Corvo": 1100,
+      "Miranda do Douro": 900, "Mirandela": 1000, "Mogadouro": 900, "Moimenta da Beira": 950,
+      "Moita": 1350, "Monção": 1100, "Monchique": 1400, "Mondim de Basto": 950,
+      "Monforte": 850, "Montalegre": 900, "Montemor-o-Novo": 1200,
+      "Montemor-o-Velho": 1000, "Montijo": 1500, "Mora": 850, "Mortágua": 950,
+      "Moura": 1000, "Mourão": 850, "Murça": 850, "Murtosa": 950, "Nazaré": 1500,
+      "Nelas": 950, "Nisa": 900, "Nordeste": 1000, "Óbidos": 1400,
+      "Odemira": 1250, "Odivelas": 2000, "Oeiras": 2700, "Oleiros": 850,
+      "Olhão": 1800, "Oliveira de Azeméis": 1200, "Oliveira de Frades": 900,
+      "Oliveira do Bairro": 1000, "Oliveira do Hospital": 1000,
+      "Ourém": 1200, "Ourique": 850, "Ovar": 1300, "Paços de Ferreira": 1100,
+      "Palmela": 1600, "Pampilhosa da Serra": 800, "Paredes": 1300,
+      "Paredes de Coura": 950, "Pedrógão Grande": 900, "Penacova": 950,
+      "Penafiel": 1250, "Penalva do Castelo": 900, "Penamacor": 850,
+      "Penedono": 850, "Penela": 900, "Peniche": 1400, "Peso da Régua": 1150,
+      "Pinhel": 950, "Pombal": 1200, "Ponta Delgada": 1400, "Ponta do Sol": 1500,
+      "Ponte da Barca": 1000, "Ponte de Lima": 1200, "Ponte de Sor": 950,
+      "Portalegre": 1100, "Portel": 900, "Portimão": 2600, "Porto": 3007,
+      "Porto Moniz": 1000, "Porto Santo": 1400, "Póvoa de Lanhoso": 1100,
+      "Póvoa de Varzim": 1500, "Praia da Vitória": 1200, "Proença-a-Nova": 850,
+      "Redondo": 950, "Reguengos de Monsaraz": 1000, "Resende": 900,
+      "Ribeira Brava": 1300, "Ribeira de Pena": 850, "Ribeira Grande": 1200,
+      "Rio Maior": 1150, "Sabrosa": 850, "Sabugal": 950, "Salvaterra de Magos": 1100,
+      "Santa Comba Dão": 1000, "Santa Cruz": 1300, "Santa Cruz da Graciosa": 1200,
+      "Santa Cruz das Flores": 1200, "Santa Maria da Feira": 1500,
+      "Santa Marta de Penaguião": 900, "Santana": 1150, "Santarém": 1350,
+      "Santiago do Cacém": 1200, "Santo Tirso": 1350, "São Brás de Alportel": 1400,
+      "São João da Madeira": 1400, "São João da Pesqueira": 850,
+      "São Pedro do Sul": 1100, "São Roque do Pico": 1200, "São Vicente": 1000,
+      "Sátão": 900, "Seia": 1100, "Seixal": 1550, "Sernancelhe": 900,
+      "Serpa": 1000, "Sertã": 950, "Sesimbra": 1650, "Setúbal": 1900,
+      "Sever do Vouga": 1000, "Silves": 1600, "Sines": 1450, "Sintra": 2200,
+      "Soure": 950, "Sousel": 900, "Tábua": 900, "Tavira": 1900,
+      "Tarouca": 900, "Terras de Bouro": 950, "Tomar": 1200,
+      "Tondela": 1000, "Torre de Moncorvo": 900, "Torres Novas": 1100,
+      "Torres Vedras": 1500, "Trancoso": 950, "Trofa": 1450,
+      "Vagos": 1150, "Vale de Cambra": 1100, "Valença": 1150,
+      "Valongo": 1350, "Valpaços": 1000, "Velas": 1200, "Vendas Novas": 1150,
+      "Viana do Alentejo": 950, "Viana do Castelo": 1600, "Vidigueira": 900,
+      "Vieira do Minho": 1000, "Vila do Bispo": 1400, "Vila do Conde": 1600,
+      "Vila Flor": 900, "Vila Franca de Xira": 1500, "Vila Franca do Campo": 1200,
+      "Vila Nova da Barquinha": 1000, "Vila Nova de Cerveira": 1100,
+      "Vila Nova de Famalicão": 1400, "Vila Nova de Foz Côa": 950,
+      "Vila Nova de Gaia": 2000, "Vila Nova de Paiva": 900,
+      "Vila Pouca de Aguiar": 900, "Vila Real": 1500, "Vila Real de Santo António": 1600,
+      "Vila Velha de Ródão": 850, "Vila Verde": 1150, "Vila Viçosa": 950,
+      "Vizela": 1100, "Vouzela": 950
+    };
+
+    const concelhoSelect = document.getElementById("concelho");
+    Object.keys(precos).sort().forEach(nome => {
+      const option = document.createElement("option");
+      option.value = nome;
+      option.textContent = nome;
+      concelhoSelect.appendChild(option);
+    });
+
+    function calcular() {
+      const metros = document.getElementById("metros").value;
+      const concelho = document.getElementById("concelho").value;
+      const resultadoDiv = document.getElementById("resultado");
+
+      if (!metros || !concelho) {
+        resultadoDiv.style.display = "block";
+        resultadoDiv.innerHTML = "⚠️ Preencha todos os campos.";
+        return;
+      }
+
+      const preco = precos[concelho] * parseFloat(metros);
+      resultadoDiv.style.display = "block";
+      resultadoDiv.innerHTML = `💶 O preço estimado em <b>${concelho}</b> é: <br><span style="color:#a56c9c">${preco.toLocaleString()} €</span>`;
+    }
+  </script>
+</body>
+</html>
